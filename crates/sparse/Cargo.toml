@@ -1,0 +1,10 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-sparse"
+description = "Sparse matrix storage and operations (CSC/CSR) for solver internals"
+
+[dependencies]
+num-traits = { workspace = true }
+thiserror = { workspace = true }
+sovereign-core = { workspace = true }

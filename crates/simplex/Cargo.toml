@@ -1,0 +1,13 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-simplex"
+description = "Revised simplex method for continuous LP"
+
+[dependencies]
+num-traits = { workspace = true }
+thiserror = { workspace = true }
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+sovereign-linalg = { workspace = true }
+log = { workspace = true }

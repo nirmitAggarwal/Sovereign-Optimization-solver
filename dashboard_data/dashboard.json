@@ -1,0 +1,13 @@
+{
+  "stats": {
+    "total_solves": 15,
+    "total_solved": 15,
+    "total_failed": 0,
+    "avg_solve_time_ms": 8.734960000000003,
+    "last_solve_time_ms": 0.785,
+    "last_status": "Optimal",
+    "last_objective": 0.0
+  },
+  "history": [],
+  "library": []
+}

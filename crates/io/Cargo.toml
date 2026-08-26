@@ -1,0 +1,11 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-io"
+description = "File I/O: MPS and LP format parsers"
+
+[dependencies]
+num-traits = { workspace = true }
+thiserror = { workspace = true }
+sovereign-core = { workspace = true }
+log = { workspace = true }

@@ -1,0 +1,11 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-linalg"
+description = "Numerical linear algebra: LU, Cholesky, factorization for solver internals"
+
+[dependencies]
+num-traits = { workspace = true }
+thiserror = { workspace = true }
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }

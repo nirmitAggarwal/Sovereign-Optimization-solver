@@ -1,0 +1,26 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-cli"
+description = "Command-line interface for the sovereign optimization solver"
+
+[[bin]]
+name = "sovereign"
+path = "src/main.rs"
+
+[dependencies]
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+sovereign-linalg = { workspace = true }
+sovereign-presolve = { workspace = true }
+sovereign-simplex = { workspace = true }
+sovereign-ipm = { workspace = true }
+sovereign-milp = { workspace = true }
+sovereign-qp = { workspace = true }
+sovereign-nlp = { workspace = true }
+sovereign-gpu = { workspace = true }
+sovereign-io = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+env_logger = { workspace = true }
+log = { workspace = true }

@@ -1,0 +1,53 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/linalg",
+    "crates/sparse",
+    "crates/presolve",
+    "crates/simplex",
+    "crates/ipm",
+    "crates/milp",
+    "crates/qp",
+    "crates/nlp",
+    "crates/gpu",
+    "crates/io",
+    "crates/cli",
+    "crates/dashboard",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Sovereign mathematical optimization solver — LP, MILP, QP from first principles in Rust"
+
+[workspace.dependencies]
+# Internal crates
+sovereign-core = { path = "crates/core" }
+sovereign-linalg = { path = "crates/linalg" }
+sovereign-sparse = { path = "crates/sparse" }
+sovereign-presolve = { path = "crates/presolve" }
+sovereign-simplex = { path = "crates/simplex" }
+sovereign-ipm = { path = "crates/ipm" }
+sovereign-milp = { path = "crates/milp" }
+sovereign-qp = { path = "crates/qp" }
+sovereign-nlp = { path = "crates/nlp" }
+sovereign-gpu = { path = "crates/gpu" }
+sovereign-io = { path = "crates/io" }
+sovereign-cli = { path = "crates/cli" }
+sovereign-dashboard = { path = "crates/dashboard" }
+
+# External (non-solver) dependencies — minimal, targeted
+num-traits = "0.2"
+num-integer = "0.1"
+thiserror = "2"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rayon = "1.10"
+log = "0.4"
+env_logger = "0.11"
+actix-web = "4"
+actix-cors = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

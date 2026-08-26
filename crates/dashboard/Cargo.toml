@@ -1,0 +1,28 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-dashboard"
+description = "Web-based dashboard for the sovereign optimization solver"
+
+[[bin]]
+name = "sovereign-dashboard"
+path = "src/main.rs"
+
+[dependencies]
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+sovereign-linalg = { workspace = true }
+sovereign-simplex = { workspace = true }
+sovereign-ipm = { workspace = true }
+sovereign-milp = { workspace = true }
+sovereign-qp = { workspace = true }
+sovereign-nlp = { workspace = true }
+sovereign-gpu = { workspace = true }
+sovereign-io = { workspace = true }
+actix-web = { workspace = true }
+actix-cors = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+env_logger = { workspace = true }
+log = { workspace = true }

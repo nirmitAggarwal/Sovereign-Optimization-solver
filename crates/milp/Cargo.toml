@@ -1,0 +1,15 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-milp"
+description = "Mixed-Integer Linear Programming: Branch-and-Bound, Branch-and-Cut"
+
+[dependencies]
+num-traits = { workspace = true }
+thiserror = { workspace = true }
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+sovereign-linalg = { workspace = true }
+sovereign-simplex = { workspace = true }
+rayon = { workspace = true }
+log = { workspace = true }

@@ -1,0 +1,19 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-gpu"
+description = "GPU-accelerated sparse linear algebra for the sovereign optimization solver"
+
+[features]
+default = []
+cuda = []  # Enable CUDA GPU acceleration (requires CUDA toolkit)
+
+[dependencies]
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+sovereign-linalg = { workspace = true }
+log = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# CUDA bindings would go here for actual GPU support
+# cuda-sys = { version = "0.1", optional = true }

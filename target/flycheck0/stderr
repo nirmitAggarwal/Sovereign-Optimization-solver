@@ -1,0 +1,77 @@
+   0.377171800s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="sovereign"}: cargo::core::compiler::fingerprint: dependency on `sovereign_core` is newer than we are 13432157552.593159100s > 13432156605.512745200s "C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\milp"
+   0.380410200s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="sovereign"}: cargo::core::compiler::fingerprint: fingerprint dirty for sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli)/Check { test: false }/TargetInner { name: "sovereign", doc: true, ..: with_path("C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\cli\\src\\main.rs", Edition2021) }
+   0.380521300s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="sovereign"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { unit: UnitIndex(62) })
+   0.459375300s  INFO prepare_target{force=false package_id=sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp) target="sovereign_milp"}: cargo::core::compiler::fingerprint: fingerprint dirty for sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp)/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sovereign_milp", ["lib"], "C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\milp\\src\\lib.rs", Edition2021) }
+   0.459489400s  INFO prepare_target{force=false package_id=sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp) target="sovereign_milp"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { unit: UnitIndex(54), dep_mtime: FileTime { seconds: 13432157552, nanos: 593159100 }, max_mtime: FileTime { seconds: 13432156605, nanos: 512745200 } })
+   0.482878900s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="sovereign"}: cargo::core::compiler::fingerprint: fingerprint dirty for sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli)/Check { test: true }/TargetInner { name: "sovereign", doc: true, ..: with_path("C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\cli\\src\\main.rs", Edition2021) }
+   0.482976800s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="sovereign"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { unit: UnitIndex(62) })
+   0.486620700s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="comprehensive_tests"}: cargo::core::compiler::fingerprint: fingerprint dirty for sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli)/Check { test: true }/TargetInner { kind: "test", name: "comprehensive_tests", benched: false, ..: with_path("C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\cli\\tests\\comprehensive_tests.rs", Edition2021) }
+   0.486689500s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="comprehensive_tests"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { unit: UnitIndex(62) })
+   0.490287300s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="solve_integration"}: cargo::core::compiler::fingerprint: fingerprint dirty for sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli)/Check { test: true }/TargetInner { kind: "test", name: "solve_integration", benched: false, ..: with_path("C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\cli\\tests\\solve_integration.rs", Edition2021) }
+   0.490358500s  INFO prepare_target{force=false package_id=sovereign-cli v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\cli) target="solve_integration"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { unit: UnitIndex(62) })
+   0.498097500s  INFO prepare_target{force=false package_id=sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp) target="sovereign_milp"}: cargo::core::compiler::fingerprint: dependency on `sovereign_core` is newer than we are 13432157552.593159100s > 13432156605.514205500s "C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\milp"
+   0.498709800s  INFO prepare_target{force=false package_id=sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp) target="sovereign_milp"}: cargo::core::compiler::fingerprint: fingerprint dirty for sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp)/Check { test: true }/TargetInner { name_inferred: true, ..: lib_target("sovereign_milp", ["lib"], "C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\milp\\src\\lib.rs", Edition2021) }
+   0.498775700s  INFO prepare_target{force=false package_id=sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp) target="sovereign_milp"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { unit: UnitIndex(54), dep_mtime: FileTime { seconds: 13432157552, nanos: 593159100 }, max_mtime: FileTime { seconds: 13432156605, nanos: 514205500 } })
+   0.502278000s  INFO prepare_target{force=false package_id=sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp) target="sovereign_nlp"}: cargo::core::compiler::fingerprint: fingerprint error for sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp)/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sovereign_nlp", ["lib"], "C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\nlp\\src\\lib.rs", Edition2021) }
+   0.502368000s  INFO prepare_target{force=false package_id=sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp) target="sovereign_nlp"}: cargo::core::compiler::fingerprint:     err: failed to read `C:\Users\nirmit\AppData\Local\Temp\cargo-installJkiC9H\debug\.fingerprint\sovereign-nlp-1e43aa043aa1d418\lib-sovereign_nlp`
+
+Caused by:
+    The system cannot find the file specified. (os error 2)
+
+Stack backtrace:
+   0: git_midx_writer_dump
+   1: git_midx_writer_dump
+   2: git_midx_writer_dump
+   3: git_midx_writer_dump
+   4: git_filter_source_repo
+   5: git_filter_source_repo
+   6: git_filter_source_repo
+   7: git_filter_source_repo
+   8: git_filter_source_repo
+   9: git_filter_source_repo
+  10: git_filter_source_repo
+  11: git_libgit2_prerelease
+  12: <unknown>
+  13: <unknown>
+  14: <unknown>
+  15: <unknown>
+  16: git_midx_writer_dump
+  17: git_filter_source_repo
+  18: git_midx_writer_dump
+  19: BaseThreadInitThunk
+  20: RtlUserThreadStart
+   0.539014300s  INFO prepare_target{force=false package_id=sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp) target="sovereign_nlp"}: cargo::core::compiler::fingerprint: fingerprint error for sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp)/Check { test: true }/TargetInner { name_inferred: true, ..: lib_target("sovereign_nlp", ["lib"], "C:\\Users\\nirmit\\Desktop\\big_raga\\crates\\nlp\\src\\lib.rs", Edition2021) }
+   0.539096300s  INFO prepare_target{force=false package_id=sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp) target="sovereign_nlp"}: cargo::core::compiler::fingerprint:     err: failed to read `C:\Users\nirmit\AppData\Local\Temp\cargo-installJkiC9H\debug\.fingerprint\sovereign-nlp-036053b1a7bc54d6\test-lib-sovereign_nlp`
+
+Caused by:
+    The system cannot find the file specified. (os error 2)
+
+Stack backtrace:
+   0: git_midx_writer_dump
+   1: git_midx_writer_dump
+   2: git_midx_writer_dump
+   3: git_midx_writer_dump
+   4: git_filter_source_repo
+   5: git_filter_source_repo
+   6: git_filter_source_repo
+   7: git_filter_source_repo
+   8: git_filter_source_repo
+   9: git_filter_source_repo
+  10: git_filter_source_repo
+  11: git_libgit2_prerelease
+  12: <unknown>
+  13: <unknown>
+  14: <unknown>
+  15: <unknown>
+  16: git_midx_writer_dump
+  17: git_filter_source_repo
+  18: git_midx_writer_dump
+  19: BaseThreadInitThunk
+  20: RtlUserThreadStart
+    Checking sovereign-milp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\milp)
+    Checking sovereign-nlp v0.0.0 (C:\Users\nirmit\Desktop\big_raga\crates\nlp)
+error: could not compile `sovereign-nlp` (lib) due to 2 previous errors; 10 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `sovereign-nlp` (lib test) due to 4 previous errors; 10 warnings emitted
+error: could not compile `sovereign-milp` (lib) due to 1 previous error; 1 warning emitted
+error: could not compile `sovereign-milp` (lib test) due to 1 previous error; 1 warning emitted

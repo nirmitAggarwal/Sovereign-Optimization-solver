@@ -1,0 +1,9 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-core"
+description = "Core data structures and traits for the sovereign optimization solver"
+
+[dependencies]
+num-traits = { workspace = true }
+thiserror = { workspace = true }

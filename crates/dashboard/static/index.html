@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign — Optimization Solver</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f2460'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='48' font-family='serif' font-weight='bold'>S</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Saira:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════════
+           DESIGN TOKENS
+           ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --bg: #f0f4f8;
+            --bg-soft: #f5f7fa;
+            --bg-muted: #e8ecf1;
+            --surface: #ffffff;
+            --border: #dfe4ec;
+            --border-subtle: #edf0f5;
+            --text: #0f1b35;
+            --text-secondary: #4a5578;
+            --text-muted: #8896b0;
+            --accent: #0f2460;
+            --accent-hover: #162d75;
+            --accent-light: #2563eb;
+            --accent-soft: #eef2ff;
+            --success: #0d9488;
+            --success-soft: #f0fdf9;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --error: #dc2626;
+            --error-soft: #fef2f2;
+            --info: #2563eb;
+            --info-soft: #eef2ff;
+            --purple: #7c3aed;
+            --purple-soft: #f5f3ff;
+            --teal: #0d9488;
+            --teal-soft: #f0fdfa;
+            --cream: #fef3c7;
+            --cream-dark: #92400e;
+            --shadow-xs: 0 1px 3px rgba(15,27,53,0.04);
+            --shadow-sm: 0 2px 8px rgba(15,27,53,0.06);
+            --shadow-md: 0 4px 16px rgba(15,27,53,0.08);
+            --shadow-lg: 0 8px 32px rgba(15,27,53,0.10);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-lg: 24px;
+            --radius-pill: 100px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Saira', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0a0e1a;
+            --bg-soft: #0f1525;
+            --bg-muted: #182038;
+            --surface: #12192e;
+            --border: #1e2a48;
+            --border-subtle: #162040;
+            --text: #e8ecf4;
+            --text-secondary: #9aa5c0;
+            --text-muted: #5e6d8a;
+            --accent-soft: #1a2550;
+            --success-soft: #0a2e2a;
+            --warning-soft: #2e1f08;
+            --error-soft: #2e0a0a;
+            --info-soft: #0f1e40;
+            --purple-soft: #1f1040;
+            --teal-soft: #0a2a28;
+            --shadow-xs: 0 1px 3px rgba(0,0,0,0.25);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.30);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.35);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.40);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           LAYOUT
+           ═══════════════════════════════════════════════════════════════ */
+        .app { display: grid; grid-template-columns: 272px 1fr; height: 100vh; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 1.75rem 1.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .logo-mark {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .logo h1 {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .logo small {
+            font-family: var(--font-sans);
+            font-weight: 400;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            display: block;
+            margin-top: 2px;
+            letter-spacing: 0.02em;
+        }
+
+        .nav { flex: 1; padding: 0.75rem 1rem; }
+
+        .nav-section {
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            padding: 1.25rem 0.75rem 0.5rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+            margin: 2px 0;
+        }
+
+        .nav-item:hover { background: var(--bg-muted); color: var(--text); }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .nav-item .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--bg-muted);
+            color: var(--text-muted);
+            font-size: 0.62rem;
+            padding: 0.12rem 0.5rem;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .nav-item.active .badge { background: rgba(255,255,255,0.2); color: #fff; }
+
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-footer-stat {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .sidebar-footer-stat strong { color: var(--text-secondary); font-weight: 600; }
+
+        /* ── Main ── */
+        .main { display: flex; flex-direction: column; overflow: hidden; }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 64px;
+        }
+
+        .topbar-left h2 {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text);
+        }
+
+        .topbar-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+        .content { flex: 1; overflow-y: auto; padding: 2.5rem; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CARDS
+           ═══════════════════════════════════════════════════════════════ */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-xs);
+            transition: var(--transition);
+        }
+
+        .card:hover { box-shadow: var(--shadow-sm); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-header h3 {
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           HERO SECTION (Dashboard)
+           ═══════════════════════════════════════════════════════════════ */
+        .hero-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-welcome {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem;
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-welcome .hero-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-welcome h2 {
+            font-family: var(--font-serif);
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-welcome p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            max-width: 380px;
+        }
+
+        .hero-date {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.35rem 0.85rem;
+            border-radius: var(--radius-pill);
+            margin-top: 1rem;
+            width: fit-content;
+            letter-spacing: 0.01em;
+        }
+
+        .hero-focus {
+            background: var(--accent);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-focus::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+        }
+
+        .hero-focus::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+        }
+
+        .hero-focus .hero-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.5);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-focus h3 {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-focus p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           STATS GRID
+           ═══════════════════════════════════════════════════════════════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-xs);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover { box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+        .stat-card .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+
+        .stat-card .stat-value {
+            font-family: var(--font-serif);
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .stat-card .stat-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+            font-weight: 500;
+        }
+
+        .stat-card .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.4rem;
+            vertical-align: middle;
+        }
+
+        .stat-card.blue .stat-value { color: var(--accent-light); }
+        .stat-card.blue .stat-dot { background: var(--accent-light); }
+        .stat-card.teal .stat-value { color: var(--teal); }
+        .stat-card.teal .stat-dot { background: var(--teal); }
+        .stat-card.amber .stat-value { color: var(--warning); }
+        .stat-card.amber .stat-dot { background: var(--warning); }
+        .stat-card.purple .stat-value { color: var(--purple); }
+        .stat-card.purple .stat-dot { background: var(--purple); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CHARTS
+           ═══════════════════════════════════════════════════════════════ */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .chart-card h4 {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1.25rem;
+        }
+
+        .chart-container { position: relative; }
+        canvas { width: 100% !important; height: auto !important; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           BUTTONS
+           ═══════════════════════════════════════════════════════════════ */
+        .btn {
+            padding: 0.6rem 1.25rem;
+            border: none;
+            border-radius: var(--radius-pill);
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            letter-spacing: 0.005em;
+        }
+
+        .btn-p { background: var(--accent); color: #fff; }
+        .btn-p:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-s { background: var(--bg-muted); color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+        .btn-s:hover { background: var(--border); color: var(--text); }
+        .btn-d { background: var(--error); color: #fff; border-radius: var(--radius-sm); }
+        .btn-d:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-g { background: var(--success); color: #fff; border-radius: var(--radius-sm); }
+        .btn-g:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-group { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-icon:hover { background: var(--bg-muted); color: var(--text); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           FORMS
+           ═══════════════════════════════════════════════════════════════ */
+        input, select, textarea {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.85rem;
+            font-family: var(--font-sans);
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-light);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        textarea {
+            font-family: var(--font-mono);
+            min-height: 160px;
+            resize: vertical;
+            font-size: 0.8rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+        .form-group { margin-bottom: 1rem; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           TABLES
+           ═══════════════════════════════════════════════════════════════ */
+        table { width: 100%; border-collapse: collapse; }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.82rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+            font-size: 0.68rem;
+            background: var(--bg-soft);
+            border-radius: 0;
+        }
+
+        tr:hover td { background: var(--bg-soft); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           TAGS
+           ═══════════════════════════════════════════════════════════════ */
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .tag-lp { background: var(--info-soft); color: var(--info); }
+        .tag-milp { background: var(--warning-soft); color: var(--warning); }
+        .tag-qp { background: var(--teal-soft); color: var(--teal); }
+        .tag-ok { background: var(--success-soft); color: var(--success); }
+        .tag-err { background: var(--error-soft); color: var(--error); }
+        .tag-na { background: var(--bg-muted); color: var(--text-muted); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           RESULT BOX
+           ═══════════════════════════════════════════════════════════════ */
+        .result-box {
+            background: var(--bg-soft);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            max-height: 320px;
+            overflow-y: auto;
+            border-left: 4px solid var(--success);
+            line-height: 1.8;
+        }
+
+        .result-box.error { border-left-color: var(--error); }
+
+        /* ═══════════════════════════════════════════════════════════════
+           LOADING / TOAST
+           ═══════════════════════════════════════════════════════════════ */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent-light);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Entrance Animations ── */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .page.active {
+            animation: fadeIn 0.25s ease both;
+        }
+
+        .anim-card {
+            opacity: 0;
+            animation: fadeInUp 0.4s ease both;
+        }
+
+        .anim-card:nth-child(1) { animation-delay: 0.04s; }
+        .anim-card:nth-child(2) { animation-delay: 0.10s; }
+        .anim-card:nth-child(3) { animation-delay: 0.16s; }
+        .anim-card:nth-child(4) { animation-delay: 0.22s; }
+        .anim-card:nth-child(5) { animation-delay: 0.28s; }
+        .anim-card:nth-child(6) { animation-delay: 0.34s; }
+        .anim-card:nth-child(7) { animation-delay: 0.40s; }
+        .anim-card:nth-child(8) { animation-delay: 0.46s; }
+        .anim-card:nth-child(9) { animation-delay: 0.52s; }
+        .anim-card:nth-child(10) { animation-delay: 0.58s; }
+
+        .anim-hero {
+            opacity: 0;
+            animation: fadeInUp 0.5s ease both;
+        }
+
+        .anim-hero:nth-child(2) { animation-delay: 0.12s; }
+
+        .anim-stat {
+            opacity: 0;
+            animation: scaleIn 0.4s ease both;
+        }
+
+        .anim-stat:nth-child(1) { animation-delay: 0.06s; }
+        .anim-stat:nth-child(2) { animation-delay: 0.12s; }
+        .anim-stat:nth-child(3) { animation-delay: 0.18s; }
+        .anim-stat:nth-child(4) { animation-delay: 0.24s; }
+
+        .anim-chart {
+            opacity: 0;
+            animation: fadeInUp 0.45s ease both;
+        }
+
+        .anim-chart:nth-child(2) { animation-delay: 0.1s; }
+
+        .anim-quick {
+            opacity: 0;
+            animation: fadeInUp 0.4s ease both;
+        }
+
+        .anim-quick:nth-child(1) { animation-delay: 0.03s; }
+        .anim-quick:nth-child(2) { animation-delay: 0.08s; }
+        .anim-quick:nth-child(3) { animation-delay: 0.13s; }
+        .anim-quick:nth-child(4) { animation-delay: 0.18s; }
+        .anim-quick:nth-child(5) { animation-delay: 0.23s; }
+
+        .nav-item {
+            transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+        }
+
+        .nav-item:active {
+            transform: scale(0.97);
+        }
+
+        .btn {
+            transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97) translateY(0);
+        }
+
+        .quick-demo {
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .quick-demo:active {
+            transform: scale(0.985);
+        }
+
+        .loading {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15,27,53,0.25);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading.show { display: flex; }
+
+        .loading-box {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1.35rem;
+            font-size: 0.85rem;
+            z-index: 1001;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ═══════════════════════════════════════════════════════════════
+           DEMO / QUICK CARDS
+           ═══════════════════════════════════════════════════════════════ */
+        .demo-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-xs);
+            transition: var(--transition);
+        }
+
+        .demo-card:hover {
+            border-color: var(--accent-light);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .demo-card .demo-info { margin-bottom: 1rem; }
+        .demo-card .demo-actions { display: flex; gap: 0.6rem; }
+
+        .quick-demo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quick-demo:hover {
+            border-color: var(--accent-light);
+            background: var(--accent-soft);
+            transform: translateY(-1px);
+        }
+
+        .quick-demo .qd-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-xs);
+            flex-shrink: 0;
+        }
+
+        .quick-demo .qd-info { flex: 1; }
+        .quick-demo .qd-name { font-weight: 600; font-size: 0.88rem; color: var(--text); }
+        .quick-demo .qd-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           GRIDS
+           ═══════════════════════════════════════════════════════════════ */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+
+        .sens-table td:nth-child(2) { font-family: var(--font-mono); font-size: 0.8rem; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           EMPTY STATE
+           ═══════════════════════════════════════════════════════════════ */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state .empty-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--bg-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p { font-size: 0.85rem; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .app { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; }
+            .hero-row { grid-template-columns: 1fr; }
+            .content { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading" id="loading">
+    <div class="loading-box">
+        <div class="spinner" style="width:36px;height:36px;border-width:3px;margin-bottom:1rem"></div>
+        <p style="color:var(--text-secondary);font-size:0.88rem;font-weight:500">Solving problem...</p>
+    </div>
+</div>
+<div id="toast-container"></div>
+
+<div class="app">
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SIDEBAR
+     ══════════════════════════════════════════════════════════════════════ -->
+<nav class="sidebar">
+    <div class="logo">
+        <div class="logo-mark">
+            <div class="logo-icon">S</div>
+            <div>
+                <h1>Sovereign</h1>
+                <small>Optimization Engine</small>
+            </div>
+        </div>
+    </div>
+    <div class="nav">
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" data-page="dashboard">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            Dashboard
+        </div>
+        <div class="nav-item" data-page="solver">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            Solver
+        </div>
+        <div class="nav-item" data-page="builder">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+            Model Builder
+        </div>
+        <div class="nav-item" data-page="compare">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+            Compare
+        </div>
+
+        <div class="nav-section">Data</div>
+        <div class="nav-item" data-page="library">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            Library <span class="badge" id="lib-count">0</span>
+        </div>
+        <div class="nav-item" data-page="history">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            History <span class="badge" id="hist-count">0</span>
+        </div>
+        <div class="nav-item" data-page="upload">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+            Upload
+        </div>
+
+        <div class="nav-section">Resources</div>
+        <div class="nav-item" data-page="demos">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+            Demo Problems
+        </div>
+        <div class="nav-item" data-page="algorithms">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+            Algorithms
+        </div>
+        <div class="nav-item" data-page="about">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+            About
+        </div>
+    </div>
+    <div class="sidebar-footer">
+        <div class="sidebar-footer-stat"><span>Total Solves</span><strong id="nav-solves">0</strong></div>
+        <div class="sidebar-footer-stat"><span>Avg Time</span><strong id="nav-time">--</strong></div>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     MAIN CONTENT
+     ══════════════════════════════════════════════════════════════════════ -->
+<main class="main">
+<div class="topbar">
+    <div class="topbar-left">
+        <h2 id="page-title">Dashboard</h2>
+    </div>
+    <div class="topbar-actions">
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500" id="server-ver"></span>
+        <button class="btn-icon" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+    </div>
+</div>
+
+<div class="content">
+
+<!-- ==================== DASHBOARD ==================== -->
+<div class="page active" id="page-dashboard">
+
+    <!-- Hero Row -->
+    <div class="hero-row">
+        <div class="hero-welcome">
+            <div class="hero-label">Welcome Back</div>
+            <h2>Sovereign<br>Optimizer</h2>
+            <p>Your mathematical optimization engine — solving LP, MILP, and QP problems from first principles in Rust.</p>
+            <div class="hero-date">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="hero-date-text">--</span>
+            </div>
+        </div>
+        <div class="hero-focus">
+            <div class="hero-label">Performance Overview</div>
+            <h3 id="hero-focus-title">Ready to Solve</h3>
+            <p id="hero-focus-desc">Run a demo problem or open the solver to get started with your first optimization.</p>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-label"><span class="stat-dot"></span>Total Solves</div>
+            <div class="stat-value" id="d-total">0</div>
+            <div class="stat-sub">All time</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-label"><span class="stat-dot"></span>Successful</div>
+            <div class="stat-value" id="d-solved">0</div>
+            <div class="stat-sub">Optimal solutions</div>
+        </div>
+        <div class="stat-card amber">
+            <div class="stat-label"><span class="stat-dot"></span>Failed</div>
+            <div class="stat-value" id="d-failed">0</div>
+            <div class="stat-sub">Infeasible / Error</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-label"><span class="stat-dot"></span>Avg Time</div>
+            <div class="stat-value" id="d-avgtime">--</div>
+            <div class="stat-sub">Solve duration</div>
+        </div>
+    </div>
+
+    <!-- Visualizations -->
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h4>Success Rate</h4>
+            <div class="chart-container">
+                <canvas id="chart-success" width="300" height="210"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h4>Recent Solve Times</h4>
+            <div class="chart-container">
+                <canvas id="chart-times" width="300" height="210"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Start -->
+    <div class="section-label">Quick Start</div>
+    <div class="card" style="margin-bottom:2rem">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.85rem">
+            <div class="quick-demo" onclick="solveDemo('simple')">
+                <div class="qd-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.8"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
+                </div>
+                <div class="qd-info">
+                    <div class="qd-name">Simple LP <span class="tag tag-lp" style="margin-left:0.4rem">LP</span></div>
+                    <div class="qd-desc">2 variables, 2 constraints</div>
+                </div>
+            </div>
+            <div class="quick-demo" onclick="solveDemo('knapsack')">
+                <div class="qd-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                </div>
+                <div class="qd-info">
+                    <div class="qd-name">Knapsack <span class="tag tag-milp" style="margin-left:0.4rem">MILP</span></div>
+                    <div class="qd-desc">5 binary items, weight limit</div>
+                </div>
+            </div>
+            <div class="quick-demo" onclick="solveDemo('production')">
+                <div class="qd-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="1.8"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                </div>
+                <div class="qd-info">
+                    <div class="qd-name">Production <span class="tag tag-milp" style="margin-left:0.4rem">MILP</span></div>
+                    <div class="qd-desc">2 integer products, max profit</div>
+                </div>
+            </div>
+            <div class="quick-demo" onclick="solveDemo('portfolio')">
+                <div class="qd-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div class="qd-info">
+                    <div class="qd-name">Portfolio <span class="tag tag-qp" style="margin-left:0.4rem">QP</span></div>
+                    <div class="qd-desc">3 assets, minimize variance</div>
+                </div>
+            </div>
+            <div class="quick-demo" onclick="solveDemo('transport')">
+                <div class="qd-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+                <div class="qd-info">
+                    <div class="qd-name">Transport <span class="tag tag-lp" style="margin-left:0.4rem">LP</span></div>
+                    <div class="qd-desc">3x4 network, min cost shipping</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent + Actions -->
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><h3>Recent Solves</h3></div>
+            <div id="d-recent">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <p>No solves yet — try a demo above</p>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>Quick Actions</h3></div>
+            <div class="btn-group" style="flex-direction:column">
+                <button class="btn btn-p" onclick="navTo('solver')" style="width:100%;justify-content:center">Solve a Problem</button>
+                <button class="btn btn-s" onclick="navTo('builder')" style="width:100%;justify-content:center">Build a Model</button>
+                <button class="btn btn-s" onclick="navTo('upload')" style="width:100%;justify-content:center">Upload MPS/LP File</button>
+                <button class="btn btn-s" onclick="navTo('compare')" style="width:100%;justify-content:center">Compare Solvers</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SOLVER ==================== -->
+<div class="page" id="page-solver">
+    <div class="grid-2">
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>Problem Definition</h3>
+                    <div class="btn-group">
+                        <button class="btn btn-s" onclick="formatJSON()">Format</button>
+                        <button class="btn btn-s" onclick="document.getElementById('solver-json').value=''">Clear</button>
+                    </div>
+                </div>
+                <div class="form-group"><textarea id="solver-json" placeholder="Paste JSON here, or load a demo from the sidebar"></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Method</label><select id="solver-method"><option value="auto">Auto</option><option value="simplex">Simplex</option><option value="ipm">Interior Point</option><option value="milp">Branch & Bound</option></select></div>
+                    <div class="form-group"><label>Problem Name</label><input id="solver-name" placeholder="My Problem" value="Custom Problem"></div>
+                </div>
+                <button class="btn btn-p" onclick="solveProblem()" id="solve-btn" style="width:100%;justify-content:center">Solve</button>
+            </div>
+        </div>
+        <div>
+            <div class="card" id="result-card" style="display:none">
+                <div class="card-header"><h3>Solution</h3><span class="tag" id="res-tag"></span></div>
+                <div class="result-box" id="res-output"></div>
+            </div>
+            <div class="card" id="sens-card" style="display:none">
+                <div class="card-header"><h3>Shadow Prices</h3></div>
+                <table class="sens-table"><thead><tr><th>Constraint</th><th>Value</th><th>Active</th></tr></thead><tbody id="sens-body"></tbody></table>
+            </div>
+            <div class="card" id="vars-card" style="display:none">
+                <div class="card-header"><h3>Variable Values</h3></div>
+                <table><thead><tr><th>Variable</th><th>Value</th><th>Bounds</th></tr></thead><tbody id="vars-body"></tbody></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODEL BUILDER ==================== -->
+<div class="page" id="page-builder">
+    <div class="grid-2">
+        <div>
+            <div class="card">
+                <h3 style="margin-bottom:1.5rem">Visual Model Builder</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>Objective</label><select id="b-sense"><option value="minimize">Minimize</option><option value="maximize">Maximize</option></select></div>
+                    <div class="form-group"><label>Name</label><input id="b-name" value="Built Problem"></div>
+                </div>
+                <div class="section-label">Variables</div>
+                <div id="b-vars"></div>
+                <button class="btn btn-s" onclick="addBuilderVar()" style="margin-top:0.5rem">+ Add Variable</button>
+                <div class="section-label" style="margin-top:1.25rem">Objective Coefficients</div>
+                <div id="b-obj"></div>
+                <div class="section-label" style="margin-top:1.25rem">Constraints</div>
+                <div id="b-cons"></div>
+                <button class="btn btn-s" onclick="addBuilderCon()" style="margin-top:0.5rem">+ Add Constraint</button>
+                <div style="margin-top:1.5rem"><button class="btn btn-p" onclick="solveFromBuilder()" style="width:100%;justify-content:center">Solve This Model</button></div>
+            </div>
+        </div>
+        <div>
+            <div class="card"><h3 style="margin-bottom:1rem">Generated JSON</h3><textarea id="b-preview" readonly style="min-height:300px"></textarea></div>
+            <div class="card" id="b-result" style="display:none"><div class="card-header"><h3>Solution</h3><span class="tag" id="b-res-tag"></span></div><div class="result-box" id="b-res-output"></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== COMPARE ==================== -->
+<div class="page" id="page-compare">
+    <div class="card">
+        <div class="card-header"><h3>Solver Comparison</h3></div>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.5rem">Compare multiple problems across different solver methods.</p>
+        <div id="compare-problems"></div>
+        <button class="btn btn-s" onclick="addCompareProblem()" style="margin-bottom:1.25rem">+ Add Problem</button>
+        <div class="form-row">
+            <div class="form-group"><label>Method</label><select id="cmp-method"><option value="all">All Methods</option><option value="simplex">Simplex</option><option value="ipm">IPM</option></select></div>
+            <div style="display:flex;align-items:end"><button class="btn btn-p" onclick="runCompare()" style="width:100%;justify-content:center">Run Comparison</button></div>
+        </div>
+    </div>
+    <div class="card" id="cmp-results" style="display:none"><div class="card-header"><h3>Comparison Results</h3></div><table><thead><tr><th>Problem</th><th>Status</th><th>Objective</th><th>Iterations</th><th>Time</th></tr></thead><tbody id="cmp-body"></tbody></table></div>
+</div>
+
+<!-- ==================== LIBRARY ==================== -->
+<div class="page" id="page-library">
+    <div class="card">
+        <div class="card-header"><h3>Saved Problems</h3><div class="btn-group"><button class="btn btn-s" onclick="refreshLibrary()">Refresh</button></div></div>
+        <table><thead><tr><th>Name</th><th>Type</th><th>Vars</th><th>Cons</th><th>Created</th><th>Actions</th></tr></thead><tbody id="lib-body"></tbody></table>
+        <p id="lib-empty" class="empty-state" style="padding:2.5rem">
+            <span class="empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><br>No saved problems yet.
+        </p>
+    </div>
+</div>
+
+<!-- ==================== HISTORY ==================== -->
+<div class="page" id="page-history">
+    <div class="card">
+        <div class="card-header"><h3>Solve History</h3><div class="btn-group"><button class="btn btn-s" onclick="refreshHistory()">Refresh</button><button class="btn btn-d" onclick="clearHistory()">Clear All</button></div></div>
+        <table><thead><tr><th>#</th><th>Time</th><th>Problem</th><th>Method</th><th>Status</th><th>Objective</th><th>Vars</th><th>Time</th></tr></thead><tbody id="hist-body"></tbody></table>
+        <p id="hist-empty" class="empty-state" style="padding:2.5rem">
+            <span class="empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><br>No solve history yet.
+        </p>
+    </div>
+</div>
+
+<!-- ==================== UPLOAD ==================== -->
+<div class="page" id="page-upload">
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-bottom:1.5rem">Upload Problem File</h3>
+            <div class="form-group"><label>Format</label><select id="up-format"><option value="lp">LP (Gurobi/CPLEX)</option><option value="mps">MPS</option></select></div>
+            <div class="form-group"><label>Paste file content</label><textarea id="up-content" placeholder="Paste your MPS or LP file content here..." style="min-height:250px"></textarea></div>
+            <button class="btn btn-p" onclick="uploadFile()" style="width:100%;justify-content:center">Upload & Parse</button>
+        </div>
+        <div class="card" id="up-result" style="display:none">
+            <h3 style="margin-bottom:1.5rem">Parsed Model</h3>
+            <div id="up-stats"></div>
+            <button class="btn btn-p" onclick="navTo('solver');document.getElementById('solver-json').value=JSON.stringify(window._uploadedProblem,null,2)" style="width:100%;justify-content:center;margin-top:1.5rem">Open in Solver</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== DEMOS ==================== -->
+<div class="page" id="page-demos">
+    <div class="section-label">Demo Problems</div>
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:2rem">Click "Solve" to run instantly, or "Load" to edit first.</p>
+    <div class="grid-3" id="demo-grid"></div>
+</div>
+
+<!-- ==================== ALGORITHMS ==================== -->
+<div class="page" id="page-algorithms">
+    <div class="section-label">Implemented Algorithms</div>
+    <div class="grid-2" style="margin-top:0.75rem">
+        <div class="card"><h3 style="margin-bottom:0.5rem">Simplex Method</h3><p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.7">Two-phase revised simplex with artificial variables for infeasible starting bases. Supports Dantzig, steepest-edge, and Bland's anti-cycling pricing. Bounded variable handling with bound flips.</p></div>
+        <div class="card"><h3 style="margin-bottom:0.5rem">Interior Point Method</h3><p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.7">Primal-dual path-following IPM with Mehrotra predictor-corrector. Cholesky-based KKT normal equations with Tikhonov regularization. Fraction-to-boundary step lengths.</p></div>
+        <div class="card"><h3 style="margin-bottom:0.5rem">Branch-and-Cut</h3><p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.7">Best-first B&B tree with Gomory, MIR, and knapsack cover cutting planes. Cut pool management with effectiveness-based pruning.</p></div>
+        <div class="card"><h3 style="margin-bottom:0.5rem">MIP Heuristics</h3><p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.7">Rounding, feasibility pump, RINS (Relaxation Induced Neighborhood Search), and RLBFS (Relaxed Linear Best-First Search) for early feasible solutions.</p></div>
+        <div class="card"><h3 style="margin-bottom:0.5rem">Numerical Stability</h3><p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.7">Threshold pivoting, iterative refinement, infinity-norm scaling. Sparse LU with AMD fill-reducing ordering. Forest-Tomlin basis updates.</p></div>
+        <div class="card"><h3 style="margin-bottom:0.5rem">Sensitivity Analysis</h3><p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.7">Shadow prices (dual values), objective coefficient ranging, RHS ranging, and basis stability assessment with condition number estimation.</p></div>
+    </div>
+</div>
+
+<!-- ==================== ABOUT ==================== -->
+<div class="page" id="page-about">
+    <div class="card">
+        <h3 style="margin-bottom:1.5rem">Sovereign — A Mathematical Optimization Solver</h3>
+        <p style="color:var(--text-secondary);margin-bottom:1.5rem;line-height:1.8;font-size:0.92rem">A sovereign optimization engine built entirely from scratch in Rust. Every algorithm is implemented from mathematical first principles — no wrapping of existing solver libraries.</p>
+        <div class="section-label">Features</div>
+        <ul style="color:var(--text-secondary);padding-left:1.5rem;font-size:0.88rem;margin-bottom:2rem;line-height:2">
+            <li>LP, MILP, QP, NLP/MINLP support</li>
+            <li>Two-Phase Revised Simplex with artificial variables</li>
+            <li>Interior Point Method (Mehrotra predictor-corrector)</li>
+            <li>Branch-and-Cut with Gomory/MIR/knapsack cover cuts</li>
+            <li>Parallel B&B with rayon work-stealing</li>
+            <li>Sensitivity analysis and solution validation</li>
+            <li>GPU acceleration (CUDA kernels + CPU fallback)</li>
+            <li>LP/MPS format parsers</li>
+        </ul>
+        <div class="section-label">API Endpoints</div>
+        <table style="font-size:0.82rem"><thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead><tbody>
+            <tr><td><code>/api/solve</code></td><td>POST</td><td>Solve an optimization problem</td></tr>
+            <tr><td><code>/api/compare</code></td><td>POST</td><td>Compare solvers on multiple problems</td></tr>
+            <tr><td><code>/api/upload</code></td><td>POST</td><td>Upload MPS/LP file content</td></tr>
+            <tr><td><code>/api/history</code></td><td>GET/DELETE</td><td>View or clear solve history</td></tr>
+            <tr><td><code>/api/library</code></td><td>GET/POST</td><td>Browse or save problems</td></tr>
+            <tr><td><code>/api/demo/{name}</code></td><td>GET</td><td>Load a demo problem</td></tr>
+            <tr><td><code>/api/health</code></td><td>GET</td><td>Health check</td></tr>
+        </tbody></table>
+    </div>
+</div>
+
+</div>
+</main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════════════════════════════════════ -->
+<script>
+// ==================== DEMO DATA ====================
+const DEMOS = {
+    simple: {
+        name: "Simple LP",
+        description: "Minimize -x1 - 2x2 subject to x1+x2 <= 4, 2x1+x2 <= 6",
+        kind: "LP",
+        method: "simplex",
+        data: {
+            sense: "minimize",
+            variables: [
+                { name: "x1", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x2", lower: 0, upper: 1e20, kind: "continuous" }
+            ],
+            objective: [-1, -2],
+            constraints: [
+                { name: "c1", sense: "<=", rhs: 4, coefficients: [[0, 1], [1, 1]] },
+                { name: "c2", sense: "<=", rhs: 6, coefficients: [[0, 2], [1, 1]] }
+            ],
+            quadratic: null
+        }
+    },
+    knapsack: {
+        name: "Knapsack",
+        description: "Select items to maximize value under weight limit",
+        kind: "MILP",
+        method: "milp",
+        data: {
+            sense: "maximize",
+            variables: [
+                { name: "y1", lower: 0, upper: 1, kind: "binary" },
+                { name: "y2", lower: 0, upper: 1, kind: "binary" },
+                { name: "y3", lower: 0, upper: 1, kind: "binary" },
+                { name: "y4", lower: 0, upper: 1, kind: "binary" },
+                { name: "y5", lower: 0, upper: 1, kind: "binary" }
+            ],
+            objective: [10, 20, 15, 25, 30],
+            constraints: [
+                { name: "weight", sense: "<=", rhs: 50, coefficients: [[0, 5], [1, 10], [2, 8], [3, 15], [4, 20]] }
+            ],
+            quadratic: null
+        }
+    },
+    production: {
+        name: "Production",
+        description: "Maximize profit from two integer products",
+        kind: "MILP",
+        method: "milp",
+        data: {
+            sense: "maximize",
+            variables: [
+                { name: "A", lower: 0, upper: 1e20, kind: "integer" },
+                { name: "B", lower: 0, upper: 1e20, kind: "integer" }
+            ],
+            objective: [40, 30],
+            constraints: [
+                { name: "labor", sense: "<=", rhs: 120, coefficients: [[0, 3], [1, 2]] },
+                { name: "material", sense: "<=", rhs: 100, coefficients: [[0, 2], [1, 4]] }
+            ],
+            quadratic: null
+        }
+    },
+    portfolio: {
+        name: "Portfolio",
+        description: "Minimize portfolio variance with budget constraint",
+        kind: "QP",
+        method: "ipm",
+        data: {
+            sense: "minimize",
+            variables: [
+                { name: "w1", lower: 0, upper: 1, kind: "continuous" },
+                { name: "w2", lower: 0, upper: 1, kind: "continuous" },
+                { name: "w3", lower: 0, upper: 1, kind: "continuous" }
+            ],
+            objective: [0, 0, 0],
+            constraints: [
+                { name: "budget", sense: "=", rhs: 1, coefficients: [[0, 1], [1, 1], [2, 1]] }
+            ],
+            quadratic: [
+                [0, 0, 0.04], [0, 1, 0.01], [0, 2, 0.02],
+                [1, 0, 0.01], [1, 1, 0.09], [1, 2, 0.03],
+                [2, 0, 0.02], [2, 1, 0.03], [2, 2, 0.16]
+            ]
+        }
+    },
+    transport: {
+        name: "Transport",
+        description: "Minimize shipping cost across 3 sources, 4 destinations",
+        kind: "LP",
+        method: "simplex",
+        data: {
+            sense: "minimize",
+            variables: [
+                { name: "x11", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x12", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x13", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x14", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x21", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x22", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x23", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x24", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x31", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x32", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x33", lower: 0, upper: 1e20, kind: "continuous" },
+                { name: "x34", lower: 0, upper: 1e20, kind: "continuous" }
+            ],
+            objective: [2, 3, 1, 4, 5, 2, 3, 1, 4, 1, 2, 3],
+            constraints: [
+                { name: "supply1", sense: "<=", rhs: 30, coefficients: [[0,1],[1,1],[2,1],[3,1]] },
+                { name: "supply2", sense: "<=", rhs: 50, coefficients: [[4,1],[5,1],[6,1],[7,1]] },
+                { name: "supply3", sense: "<=", rhs: 40, coefficients: [[8,1],[9,1],[10,1],[11,1]] },
+                { name: "demand1", sense: ">=", rhs: 20, coefficients: [[0,1],[4,1],[8,1]] },
+                { name: "demand2", sense: ">=", rhs: 25, coefficients: [[1,1],[5,1],[9,1]] },
+                { name: "demand3", sense: ">=", rhs: 35, coefficients: [[2,1],[6,1],[10,1]] },
+                { name: "demand4", sense: ">=", rhs: 20, coefficients: [[3,1],[7,1],[11,1]] }
+            ],
+            quadratic: null
+        }
+    }
+};
+
+// ==================== STATE ====================
+let theme = localStorage.getItem('theme') || 'light';
+let historyData = [], libraryData = [], builderVarCount = 0, builderConCount = 0, compareCount = 0;
+
+// ==================== THEME ====================
+function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    updateThemeIcon();
+    drawSuccessChart();
+    drawTimesChart();
+}
+
+function updateThemeIcon() {
+    const btn = document.getElementById('theme-btn');
+    if (theme === 'dark') {
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    } else {
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+}
+
+document.documentElement.setAttribute('data-theme', theme);
+updateThemeIcon();
+
+// ==================== DATE ====================
+function updateDate() {
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const el = document.getElementById('hero-date-text');
+    if (el) el.textContent = now.toLocaleDateString('en-US', options);
+}
+updateDate();
+
+// ==================== NAV ====================
+document.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('click', () => { navTo(el.dataset.page); });
+});
+
+function navTo(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const pageEl = document.getElementById('page-' + page);
+    pageEl.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navEl = document.querySelector(`.nav-item[data-page="${page}"]`);
+    if (navEl) navEl.classList.add('active');
+    const titles = {
+        dashboard: 'Dashboard', solver: 'Solver', builder: 'Model Builder',
+        compare: 'Compare', library: 'Library', history: 'History',
+        upload: 'Upload', demos: 'Demo Problems', algorithms: 'Algorithms', about: 'About'
+    };
+    document.getElementById('page-title').textContent = titles[page] || page;
+    if (page === 'history') refreshHistory();
+    if (page === 'library') refreshLibrary();
+    if (page === 'demos') renderDemos();
+    if (page === 'dashboard') refreshStats();
+    animatePageCards(pageEl);
+}
+
+function animatePageCards(pageEl) {
+    // Remove old animation classes first
+    pageEl.querySelectorAll('.anim-card, .anim-hero, .anim-stat, .anim-chart, .anim-quick').forEach(el => {
+        el.classList.remove('anim-card', 'anim-hero', 'anim-stat', 'anim-chart', 'anim-quick');
+        el.style.animation = 'none';
+        el.offsetHeight; // trigger reflow
+        el.style.animation = '';
+    });
+
+    // Hero elements
+    pageEl.querySelectorAll('.hero-welcome, .hero-focus').forEach(el => el.classList.add('anim-hero'));
+
+    // Stat cards
+    pageEl.querySelectorAll('.stat-card').forEach(el => el.classList.add('anim-stat'));
+
+    // Chart cards
+    pageEl.querySelectorAll('.chart-card').forEach(el => el.classList.add('anim-chart'));
+
+    // Quick demo items
+    pageEl.querySelectorAll('.quick-demo').forEach(el => el.classList.add('anim-quick'));
+
+    // Regular cards (everything else)
+    pageEl.querySelectorAll('.card, .demo-card, .chart-card').forEach(el => {
+        if (!el.classList.contains('anim-hero') && !el.classList.contains('anim-stat') && !el.classList.contains('anim-chart')) {
+            el.classList.add('anim-card');
+        }
+    });
+}
+
+// ==================== TOAST ====================
+function toast(msg, ok = true) {
+    const d = document.createElement('div');
+    d.className = 'toast';
+    d.style.borderLeft = `4px solid ${ok ? 'var(--success)' : 'var(--error)'}`;
+    d.textContent = msg;
+    document.getElementById('toast-container').appendChild(d);
+    setTimeout(() => d.remove(), 3000);
+}
+
+// ==================== API ====================
+async function api(url, opts = {}) {
+    try {
+        const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+        return await r.json();
+    } catch (e) {
+        toast('API error: ' + e.message, false);
+        return null;
+    }
+}
+
+// ==================== CHARTS ====================
+function getThemeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+        text: cs.getPropertyValue('--text').trim(),
+        muted: cs.getPropertyValue('--text-muted').trim(),
+        border: cs.getPropertyValue('--border').trim(),
+        accent: cs.getPropertyValue('--accent-light').trim(),
+        accentDark: cs.getPropertyValue('--accent').trim(),
+        success: cs.getPropertyValue('--success').trim(),
+        warning: cs.getPropertyValue('--warning').trim(),
+        error: cs.getPropertyValue('--error').trim(),
+        purple: cs.getPropertyValue('--purple').trim(),
+        bg: cs.getPropertyValue('--bg-soft').trim(),
+        surface: cs.getPropertyValue('--surface').trim(),
+    };
+}
+
+let chartSuccessData = { solved: 0, failed: 0 };
+let chartTimesData = [];
+
+function drawSuccessChart() {
+    const canvas = document.getElementById('chart-success');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = rect.width || 300;
+    const h = 210;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const c = getThemeColors();
+    const total = chartSuccessData.solved + chartSuccessData.failed;
+    const cx = w * 0.42;
+    const cy = h / 2;
+    const r = Math.min(cx, cy) - 24;
+    const inner = r * 0.58;
+
+    if (total === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = c.border;
+        ctx.globalAlpha = 0.4;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.fillStyle = c.muted;
+        ctx.font = '500 12px Saira';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('No data', cx, cy - 6);
+        ctx.font = '400 10px Saira';
+        ctx.fillText('Solve a problem to begin', cx, cy + 10);
+        return;
+    }
+
+    const solvedPct = chartSuccessData.solved / total;
+    const startAngle = -Math.PI / 2;
+
+    if (solvedPct > 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startAngle, startAngle + Math.PI * 2 * solvedPct);
+        ctx.arc(cx, cy, inner, startAngle + Math.PI * 2 * solvedPct, startAngle, true);
+        ctx.closePath();
+        ctx.fillStyle = c.success;
+        ctx.fill();
+    }
+
+    if (solvedPct < 1) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startAngle + Math.PI * 2 * solvedPct, startAngle + Math.PI * 2);
+        ctx.arc(cx, cy, inner, startAngle + Math.PI * 2, startAngle + Math.PI * 2 * solvedPct, true);
+        ctx.closePath();
+        ctx.fillStyle = c.error;
+        ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+    ctx.fillStyle = c.surface;
+    ctx.fill();
+
+    ctx.fillStyle = c.text;
+    ctx.font = '700 26px "Playfair Display"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(solvedPct * 100) + '%', cx, cy - 5);
+
+    ctx.fillStyle = c.muted;
+    ctx.font = '500 10px Saira';
+    ctx.fillText('success rate', cx, cy + 14);
+
+    const lx = w * 0.75;
+    let ly = h * 0.28;
+
+    ctx.fillStyle = c.success;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c.muted;
+    ctx.font = '500 11px Saira';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(chartSuccessData.solved + ' solved', lx + 12, ly);
+
+    ly += 26;
+    ctx.fillStyle = c.error;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c.muted;
+    ctx.fillText(chartSuccessData.failed + ' failed', lx + 12, ly);
+}
+
+function drawTimesChart() {
+    const canvas = document.getElementById('chart-times');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = rect.width || 300;
+    const h = 210;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const c = getThemeColors();
+    const pad = { top: 16, right: 20, bottom: 40, left: 52 };
+    const data = chartTimesData.slice(-10);
+
+    if (data.length === 0) {
+        ctx.fillStyle = c.muted;
+        ctx.font = '500 12px Saira';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('No data', w / 2, h / 2 - 6);
+        ctx.font = '400 10px Saira';
+        ctx.fillText('Solve times will appear here', w / 2, h / 2 + 10);
+        return;
+    }
+
+    const maxVal = Math.max(...data.map(d => d.time), 0.001);
+    const chartW = w - pad.left - pad.right;
+    const chartH = h - pad.top - pad.bottom;
+
+    ctx.strokeStyle = c.border;
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 4; i++) {
+        const y = pad.top + chartH - (chartH * i / 4);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '400 9px Saira';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((maxVal * i / 4).toFixed(1) + 'ms', pad.left - 8, y);
+    }
+
+    const barW = Math.min(chartW / data.length * 0.55, 36);
+    const gap = chartW / data.length;
+
+    data.forEach((d, i) => {
+        const x = pad.left + gap * i + (gap - barW) / 2;
+        const barH = (d.time / maxVal) * chartH;
+        const y = pad.top + chartH - barH;
+        const radius = Math.min(barW / 2, 6);
+
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top + chartH);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.lineTo(x + barW - radius, y);
+        ctx.quadraticCurveTo(x + barW, y, x + barW, y + radius);
+        ctx.lineTo(x + barW, pad.top + chartH);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(x, y, x, pad.top + chartH);
+        grad.addColorStop(0, c.accent);
+        grad.addColorStop(1, c.accent + '30');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '500 8px Saira';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(d.time.toFixed(1) + 'ms', x + barW / 2, y - 4);
+
+        const name = d.name.length > 6 ? d.name.slice(0, 6) + '..' : d.name;
+        ctx.fillStyle = c.muted;
+        ctx.font = '400 8px Saira';
+        ctx.textBaseline = 'top';
+        ctx.fillText(name, x + barW / 2, pad.top + chartH + 8);
+    });
+}
+
+// ==================== DEMO SOLVING ====================
+async function solveDemo(name) {
+    const demo = DEMOS[name];
+    if (!demo) { toast('Demo not found: ' + name, false); return; }
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('solver-json').value = JSON.stringify(demo.data, null, 2);
+    document.getElementById('solver-name').value = demo.name;
+    document.getElementById('solver-method').value = demo.method;
+    navTo('solver');
+    await solveProblem();
+}
+
+function loadDemo(name) {
+    const demo = DEMOS[name];
+    if (!demo) { toast('Demo not found: ' + name, false); return; }
+    document.getElementById('solver-json').value = JSON.stringify(demo.data, null, 2);
+    document.getElementById('solver-name').value = demo.name;
+    document.getElementById('solver-method').value = demo.method;
+    navTo('solver');
+    toast('Loaded: ' + demo.name + ' — click Solve to run');
+}
+
+function renderDemos() {
+    const grid = document.getElementById('demo-grid');
+    grid.innerHTML = Object.entries(DEMOS).map(([key, d]) => {
+        const kindClass = d.kind === 'MILP' ? 'tag-milp' : d.kind === 'QP' ? 'tag-qp' : 'tag-lp';
+        return `<div class="demo-card">
+            <div class="demo-info">
+                <span class="tag ${kindClass}">${d.kind}</span>
+                <h4 style="margin:0.7rem 0 0.3rem;font-family:var(--font-serif);font-size:1rem">${d.name}</h4>
+                <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:0.3rem">${d.description}</p>
+                <p style="color:var(--text-muted);font-size:0.72rem">${d.data.variables.length} vars, ${d.data.constraints.length} cons</p>
+            </div>
+            <div class="demo-actions">
+                <button class="btn btn-p" onclick="solveDemo('${key}')" style="flex:1;justify-content:center">Solve</button>
+                <button class="btn btn-s" onclick="loadDemo('${key}')" style="flex:1;justify-content:center">Load</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ==================== DASHBOARD ====================
+async function refreshStats() {
+    const s = await api('/api/stats');
+    if (!s) return;
+    document.getElementById('d-total').textContent = s.total_solves;
+    document.getElementById('d-solved').textContent = s.total_solved;
+    document.getElementById('d-failed').textContent = s.total_failed;
+    document.getElementById('d-avgtime').textContent = s.avg_solve_time_ms > 0 ? s.avg_solve_time_ms.toFixed(1) + 'ms' : '--';
+    document.getElementById('nav-solves').textContent = s.total_solves;
+    document.getElementById('nav-time').textContent = s.avg_solve_time_ms > 0 ? s.avg_solve_time_ms.toFixed(0) + 'ms' : '--';
+
+    chartSuccessData = { solved: s.total_solved, failed: s.total_failed };
+
+    const focusTitle = document.getElementById('hero-focus-title');
+    const focusDesc = document.getElementById('hero-focus-desc');
+    if (s.total_solves > 0) {
+        focusTitle.textContent = s.total_solved + ' Problems Solved';
+        focusDesc.textContent = 'Last solve: ' + s.last_status + ' in ' + s.last_solve_time_ms.toFixed(1) + 'ms. Average solve time across all runs: ' + s.avg_solve_time_ms.toFixed(1) + 'ms.';
+    }
+
+    const h = await api('/api/history');
+    if (h && h.entries.length) {
+        document.getElementById('d-recent').innerHTML = h.entries.slice(-5).reverse().map(e =>
+            `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border-subtle);font-size:0.82rem">
+                <span style="font-weight:500">${e.problem_name}</span>
+                <span class="tag ${e.status === 'Optimal' ? 'tag-ok' : 'tag-err'}">${e.status}</span>
+                <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.78rem">${e.solve_time_ms.toFixed(1)}ms</span>
+            </div>`
+        ).join('');
+        document.getElementById('hist-count').textContent = h.total;
+        chartTimesData = h.entries.map(e => ({ name: e.problem_name, time: e.solve_time_ms }));
+    }
+
+    document.getElementById('server-ver').textContent = 'v' + (s.version || '0.1.0');
+    drawSuccessChart();
+    drawTimesChart();
+}
+
+async function healthCheck() {
+    const h = await api('/api/health');
+    if (h) document.getElementById('server-ver').textContent = h.version ? 'v' + h.version : '';
+}
+
+// ==================== SOLVER ====================
+async function solveProblem() {
+    const json = document.getElementById('solver-json').value.trim();
+    if (!json) { toast('Enter a problem', false); return; }
+    let problem;
+    try { problem = JSON.parse(json); } catch (e) { toast('Invalid JSON: ' + e.message, false); return; }
+    const method = document.getElementById('solver-method').value;
+    const name = document.getElementById('solver-name').value || 'Custom';
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('solve-btn').disabled = true;
+    const r = await api('/api/solve', { method: 'POST', body: JSON.stringify({ problem, method, problem_name: name }) });
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('solve-btn').disabled = false;
+    if (!r) return;
+    document.getElementById('result-card').style.display = 'block';
+    const tag = document.getElementById('res-tag');
+    tag.textContent = r.status;
+    tag.className = 'tag ' + (r.success ? 'tag-ok' : 'tag-err');
+    let txt = `Status:     ${r.status}\nObjective:  ${r.objective_value.toFixed(6)}\nIterations: ${r.iterations}\nSolve Time: ${r.solve_time_ms.toFixed(2)}ms\n`;
+    if (r.variable_names && r.variable_names.length) {
+        txt += '\nVariables:\n';
+        r.variable_names.forEach((n, i) => { txt += `  ${n} = ${r.variable_values[i]?.toFixed(6) ?? '?'}\n`; });
+    }
+    if (r.dual_values && r.dual_values.length) {
+        txt += '\nDual Values:\n';
+        r.dual_values.forEach((v, i) => { txt += `  lambda[${i}] = ${v.toFixed(6)}\n`; });
+    }
+    document.getElementById('res-output').textContent = txt;
+    document.getElementById('res-output').className = 'result-box' + (r.success ? '' : ' error');
+    if (r.variable_names && r.variable_names.length) {
+        document.getElementById('vars-card').style.display = 'block';
+        document.getElementById('vars-body').innerHTML = r.variable_names.map((n, i) =>
+            `<tr><td>${n}</td><td style="font-family:var(--font-mono)">${r.variable_values[i]?.toFixed(6) ?? '?'}</td><td style="color:var(--text-muted)">--</td></tr>`
+        ).join('');
+    }
+    if (r.sensitivity && r.sensitivity.shadow_prices && r.sensitivity.shadow_prices.length) {
+        document.getElementById('sens-card').style.display = 'block';
+        document.getElementById('sens-body').innerHTML = r.sensitivity.shadow_prices.map(sp =>
+            `<tr><td>${sp.constraint_name}</td><td>${sp.value.toFixed(6)}</td><td>${sp.is_active ? 'Active' : '--'}</td></tr>`
+        ).join('');
+    }
+    if (r.success) toast(`Solved! Objective: ${r.objective_value.toFixed(4)} (${r.solve_time_ms.toFixed(1)}ms)`);
+    refreshStats();
+}
+
+function formatJSON() {
+    try {
+        const j = document.getElementById('solver-json').value;
+        document.getElementById('solver-json').value = JSON.stringify(JSON.parse(j), null, 2);
+    } catch (e) { toast('Invalid JSON', false); }
+}
+
+// ==================== MODEL BUILDER ====================
+function initBuilder() {
+    builderVarCount = 0;
+    builderConCount = 0;
+    document.getElementById('b-vars').innerHTML = '';
+    document.getElementById('b-obj').innerHTML = '';
+    document.getElementById('b-cons').innerHTML = '';
+    addBuilderVar();
+    addBuilderVar();
+    addBuilderCon();
+    updateBuilderPreview();
+}
+
+function addBuilderVar() {
+    builderVarCount++;
+    const i = builderVarCount;
+    const row = document.createElement('div');
+    row.className = 'form-row three';
+    row.id = 'bvar-' + i;
+    row.innerHTML = `<div class="form-group"><label>Name</label><input class="bvar-name" value="x${i}" oninput="updateBuilderPreview()"></div><div class="form-group"><label>Type</label><select class="bvar-kind" onchange="updateBuilderPreview()"><option value="continuous">Continuous</option><option value="integer">Integer</option><option value="binary">Binary</option></select></div><div class="form-group"><label>Lower / Upper</label><div style="display:flex;gap:0.35rem"><input class="bvar-lb" type="number" value="0" style="width:50%" oninput="updateBuilderPreview()"><input class="bvar-ub" type="number" value="1e20" style="width:50%" oninput="updateBuilderPreview()"></div></div>`;
+    document.getElementById('b-vars').appendChild(row);
+    const oc = document.createElement('div');
+    oc.className = 'form-row';
+    oc.id = 'bobj-' + i;
+    oc.innerHTML = `<div class="form-group"><label>${'x' + i} coeff</label><input class="bobj-val" type="number" value="0" oninput="updateBuilderPreview()"></div>`;
+    document.getElementById('b-obj').appendChild(oc);
+    updateBuilderPreview();
+}
+
+function addBuilderCon() {
+    builderConCount++;
+    const i = builderConCount;
+    const row = document.createElement('div');
+    row.id = 'bcon-' + i;
+    row.style.cssText = 'background:var(--bg-soft);padding:1rem;border-radius:var(--radius-sm);margin-bottom:0.6rem;border:1px solid var(--border)';
+    let coeffInputs = '';
+    for (let j = 1; j <= builderVarCount; j++) {
+        coeffInputs += `<div style="flex:1"><label>x${j}</label><input class="bcon-coeff" data-con="${i}" data-var="${j}" type="number" value="0" style="width:100%" oninput="updateBuilderPreview()"></div>`;
+    }
+    row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem"><strong style="font-size:0.82rem">Constraint ${i}</strong><button class="btn btn-d" onclick="this.parentElement.parentElement.remove();updateBuilderPreview()" style="padding:0.2rem 0.5rem;font-size:0.7rem">Remove</button></div><div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end">${coeffInputs}<div style="width:65px"><label>Sense</label><select class="bcon-sense" onchange="updateBuilderPreview()"><option value="<=">&le;</option><option value=">=">&ge;</option><option value="=">=</option></select></div><div style="width:65px"><label>RHS</label><input class="bcon-rhs" type="number" value="0" oninput="updateBuilderPreview()"></div></div>`;
+    document.getElementById('b-cons').appendChild(row);
+    updateBuilderPreview();
+}
+
+function updateBuilderPreview() {
+    const vars = [];
+    const obj = [];
+    const cons = [];
+    document.querySelectorAll('#b-vars > div').forEach((row, i) => {
+        vars.push({
+            name: row.querySelector('.bvar-name')?.value || 'x' + (i + 1),
+            lower: parseFloat(row.querySelector('.bvar-lb')?.value || 0),
+            upper: parseFloat(row.querySelector('.bvar-ub')?.value || 1e20),
+            kind: row.querySelector('.bvar-kind')?.value || 'continuous'
+        });
+    });
+    document.querySelectorAll('#b-obj > div').forEach(row => {
+        obj.push(parseFloat(row.querySelector('.bobj-val')?.value || 0));
+    });
+    document.querySelectorAll('#b-cons > div').forEach(row => {
+        if (!row.querySelector('.bcon-sense')) return;
+        const coeffs = [];
+        const ci = row.id.split('-')[1];
+        row.querySelectorAll('.bcon-coeff').forEach(inp => {
+            const v = parseFloat(inp.value);
+            if (v !== 0) coeffs.push([parseInt(inp.dataset.var) - 1, v]);
+        });
+        cons.push({ name: 'c' + ci, sense: row.querySelector('.bcon-sense').value, rhs: parseFloat(row.querySelector('.bcon-rhs').value || 0), coefficients: coeffs });
+    });
+    const data = { sense: document.getElementById('b-sense').value, variables: vars, objective: obj, constraints: cons, quadratic: null };
+    document.getElementById('b-preview').value = JSON.stringify(data, null, 2);
+}
+
+async function solveFromBuilder() {
+    updateBuilderPreview();
+    document.getElementById('solver-json').value = document.getElementById('b-preview').value;
+    navTo('solver');
+    await solveProblem();
+}
+
+// ==================== COMPARE ====================
+function addCompareProblem() {
+    compareCount++;
+    const i = compareCount;
+    const div = document.createElement('div');
+    div.id = 'cmp-' + i;
+    div.style.cssText = 'background:var(--bg-soft);padding:1rem;border-radius:var(--radius-sm);margin-bottom:0.6rem;border:1px solid var(--border)';
+    const demoKeys = Object.keys(DEMOS);
+    const demo = i <= demoKeys.length ? DEMOS[demoKeys[i - 1]] : null;
+    div.innerHTML = `<div style="display:flex;gap:0.5rem;align-items:end"><div style="flex:1"><label>Name</label><input class="cmp-name" value="${demo ? demo.name : 'Problem ' + i}"></div><div style="flex:3"><label>JSON</label><input class="cmp-json" value='${demo ? JSON.stringify(demo.data) : ''}'></div><button class="btn btn-d" onclick="this.parentElement.parentElement.remove()" style="padding:0.4rem 0.6rem;font-size:0.7rem">Remove</button></div>`;
+    document.getElementById('compare-problems').appendChild(div);
+}
+
+async function runCompare() {
+    const problems = [];
+    document.querySelectorAll('#compare-problems > div').forEach(div => {
+        try {
+            const p = JSON.parse(div.querySelector('.cmp-json').value);
+            problems.push({ name: div.querySelector('.cmp-name').value, problem: p });
+        } catch (e) { }
+    });
+    if (!problems.length) { toast('Add at least one problem', false); return; }
+    const method = document.getElementById('cmp-method').value;
+    document.getElementById('loading').classList.add('show');
+    const r = await api('/api/compare', { method: 'POST', body: JSON.stringify({ problems, method }) });
+    document.getElementById('loading').classList.remove('show');
+    if (!r) return;
+    document.getElementById('cmp-results').style.display = 'block';
+    document.getElementById('cmp-body').innerHTML = r.results.map(e =>
+        `<tr><td>${e.name}</td><td><span class="tag ${e.status === 'Optimal' ? 'tag-ok' : 'tag-err'}">${e.status}</span></td><td style="font-family:var(--font-mono)">${e.objective.toFixed(4)}</td><td>${e.iterations}</td><td>${e.solve_time_ms.toFixed(1)}ms</td></tr>`
+    ).join('');
+}
+
+// ==================== LIBRARY ====================
+async function refreshLibrary() {
+    const r = await api('/api/library');
+    if (!r) return;
+    libraryData = r.problems;
+    document.getElementById('lib-count').textContent = r.total;
+    if (!r.problems.length) {
+        document.getElementById('lib-empty').style.display = 'block';
+        document.getElementById('lib-body').innerHTML = '';
+        return;
+    }
+    document.getElementById('lib-empty').style.display = 'none';
+    document.getElementById('lib-body').innerHTML = r.problems.map(p => {
+        const kind = p.kind === 'MILP' ? 'tag-milp' : p.kind === 'QP' ? 'tag-qp' : 'tag-lp';
+        return `<tr><td>${p.name}</td><td><span class="tag ${kind}">${p.kind}</span></td><td>${p.problem.variables.length}</td><td>${p.problem.constraints.length}</td><td style="color:var(--text-muted);font-size:0.75rem">${p.created_at}</td><td><button class="btn btn-s" onclick="loadLibProblem(${p.id})" style="padding:0.2rem 0.5rem;font-size:0.7rem">Load</button> <button class="btn btn-d" onclick="deleteLibProblem(${p.id})" style="padding:0.2rem 0.5rem;font-size:0.7rem">Delete</button></td></tr>`;
+    }).join('');
+}
+
+async function loadLibProblem(id) {
+    const r = await api('/api/library/' + id);
+    if (!r) return;
+    document.getElementById('solver-json').value = JSON.stringify(r.problem, null, 2);
+    navTo('solver');
+    toast('Loaded: ' + r.name);
+}
+
+async function deleteLibProblem(id) {
+    await api('/api/library/' + id, { method: 'DELETE' });
+    refreshLibrary();
+    toast('Deleted');
+}
+
+// ==================== HISTORY ====================
+async function refreshHistory() {
+    const r = await api('/api/history');
+    if (!r) return;
+    historyData = r.entries;
+    document.getElementById('hist-count').textContent = r.total;
+    if (!r.entries.length) {
+        document.getElementById('hist-empty').style.display = 'block';
+        document.getElementById('hist-body').innerHTML = '';
+        return;
+    }
+    document.getElementById('hist-empty').style.display = 'none';
+    document.getElementById('hist-body').innerHTML = r.entries.slice().reverse().map(e =>
+        `<tr><td>${e.id}</td><td style="color:var(--text-muted);font-size:0.75rem">${e.timestamp}</td><td>${e.problem_name}</td><td>${e.method}</td><td><span class="tag ${e.status === 'Optimal' ? 'tag-ok' : 'tag-err'}">${e.status}</span></td><td style="font-family:var(--font-mono)">${e.objective.toFixed(4)}</td><td>${e.variables}</td><td>${e.solve_time_ms.toFixed(1)}ms</td></tr>`
+    ).join('');
+}
+
+async function clearHistory() {
+    if (!confirm('Clear all history?')) return;
+    await api('/api/history', { method: 'DELETE' });
+    refreshHistory();
+    toast('History cleared');
+}
+
+// ==================== UPLOAD ====================
+async function uploadFile() {
+    const content = document.getElementById('up-content').value.trim();
+    if (!content) { toast('Paste file content', false); return; }
+    const format = document.getElementById('up-format').value;
+    const r = await api('/api/upload', { method: 'POST', body: JSON.stringify({ content, format }) });
+    if (!r || r.error) { toast(r?.error || 'Upload failed', false); return; }
+    window._uploadedProblem = r.problem;
+    document.getElementById('up-result').style.display = 'block';
+    document.getElementById('up-stats').innerHTML = `<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)"><div class="stat-card blue"><div class="stat-label">Variables</div><div class="stat-value">${r.stats.variables}</div></div><div class="stat-card teal"><div class="stat-label">Constraints</div><div class="stat-value">${r.stats.constraints}</div></div><div class="stat-card purple"><div class="stat-label">Non-zeros</div><div class="stat-value">${r.stats.nonzeros}</div></div></div>`;
+    toast('File parsed! Saved to library as #' + r.library_id);
+    refreshLibrary();
+}
+
+// ==================== INIT ====================
+healthCheck();
+refreshStats();
+initBuilder();
+addCompareProblem();
+renderDemos();
+
+// Animate dashboard cards on initial load
+setTimeout(() => {
+    animatePageCards(document.getElementById('page-dashboard'));
+}, 80);
+
+window.addEventListener('resize', () => {
+    drawSuccessChart();
+    drawTimesChart();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-nlp"
+description = "Nonlinear Programming (NLP/MINLP) scaffolding for the sovereign solver"
+
+[dependencies]
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+sovereign-linalg = { workspace = true }
+sovereign-simplex = { workspace = true }
+log = { workspace = true }

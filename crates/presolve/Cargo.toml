@@ -1,0 +1,11 @@
+[package]
+edition = "2021"
+version.workspace = true
+name = "sovereign-presolve"
+description = "Presolve routines for LP and MILP model reduction"
+
+[dependencies]
+num-traits = { workspace = true }
+sovereign-core = { workspace = true }
+sovereign-sparse = { workspace = true }
+log = { workspace = true }
